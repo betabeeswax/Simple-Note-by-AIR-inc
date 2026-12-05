@@ -1,6 +1,7 @@
 {
   "name": "simple-notes-air",
   "productName": "Simple Notes",
+  "main": "electron-main.cjs",
   "version": "0.5.1",
   "private": true,
   "description": "Simple Notes by AIR Inc.",
