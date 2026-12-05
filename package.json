@@ -8,7 +8,8 @@
   "scripts": {
     "start": "tauri dev",
     "build:web": "node scripts/prepare-web.mjs",
-    "tauri:build": "tauri build --bundles nsis"
+    "tauri:build": "tauri build --bundles nsis",
+    "electron:build": "electron-builder --win nsis portable --x64"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
@@ -16,6 +17,48 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.1",
-    "@tauri-apps/cli": "^2.0.0"
+    "@tauri-apps/cli": "^2.0.0",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.airinc.simplenotes.electron",
+    "productName": "Simple Notes",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "icon.svg",
+      "electron-main.cjs",
+      "electron-preload.cjs"
+    ],
+    "win": {
+      "icon": "src-tauri/icons/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Simple-Notes-Electron-Setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "Simple-Notes-Electron-Portable.${ext}"
+    }
   }
 }
