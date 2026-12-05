@@ -36,7 +36,7 @@ jobs:
       - name: Prepare web app
         run: |
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js dist/
+          cp index.html manifest.webmanifest sw.js icon.svg dist/
       - name: Add and configure Android
         run: npx cap add android
       - name: Sync Android project
@@ -60,7 +60,7 @@ jobs:
           retention-days: 14
 
   windows:
-    name: Build Windows installer and portable app
+    name: Build small Windows app with Tauri
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -69,21 +69,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install NSIS
+        run: choco install nsis -y
       - name: Install app dependencies
         run: npm install
-      - name: Build Windows installer and portable app
-        run: npm run dist:win
-      - name: Verify Windows downloads
+      - name: Prepare web app
+        run: npm run build:web
+      - name: Build Tauri installer
+        run: npm run tauri:build
+      - name: Collect installer and portable EXE
         shell: pwsh
         run: |
-          $files = Get-ChildItem release -Filter *.exe -File
-          if ($files.Count -lt 2) { throw "Expected installer and portable EXE, found $($files.Count)." }
-          $files | ForEach-Object { Write-Host $_.FullName }
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          $portable = "src-tauri/target/release/simple-notes.exe"
+          if (!(Test-Path $portable)) { throw "Tauri portable executable was not found: $portable" }
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis" -Filter *.exe -File | Select-Object -First 1
+          if (!$installer) { throw "Tauri NSIS installer was not created." }
+          Copy-Item $portable "release-assets/Simple-Notes-0.5.0-Portable.exe"
+          Copy-Item $installer.FullName "release-assets/Simple-Notes-0.5.0-Setup.exe"
+          Get-ChildItem release-assets | ForEach-Object { Write-Host "$($_.Name) — $([math]::Round($_.Length / 1MB, 2)) MB" }
       - name: Upload Windows downloads
         uses: actions/upload-artifact@v4
         with:
           name: simple-notes-windows
-          path: release/*.exe
+          path: release-assets/*.exe
           if-no-files-found: error
           retention-days: 14
 
@@ -105,23 +116,24 @@ jobs:
       - name: Verify all downloads
         run: |
           test -s release-assets/Simple-Notes-Android.apk
-          test -n "$(find release-assets -maxdepth 1 -type f -name '*.exe' -print -quit)"
+          test -s release-assets/Simple-Notes-0.5.0-Setup.exe
+          test -s release-assets/Simple-Notes-0.5.0-Portable.exe
           ls -lh release-assets
       - name: Publish combined release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.0
-          name: Simple Notes v0.4.0 — Android and Windows
+          tag_name: v0.5.0
+          name: Simple Notes v0.5.0 — Android and Windows
           target_commitish: ${{ github.sha }}
           body: |
             Simple Notes by AIR Inc.
 
             Downloads included:
             - Android APK (debug-signed preview)
-            - Windows installer (.exe)
-            - Windows portable app (.exe)
+            - Small Windows installer (Tauri)
+            - Windows portable app (Tauri)
 
-            Android and Windows are built in parallel by the same workflow.
+            The Windows app uses the built-in Microsoft WebView2 runtime instead of bundling Chromium.
             The Windows build is unsigned, so SmartScreen may show a warning.
             The Android preview APK is not Play Store signed.
           files: release-assets/*
