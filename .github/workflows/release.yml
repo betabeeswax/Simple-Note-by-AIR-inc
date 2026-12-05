@@ -1,4 +1,4 @@
-name: Simple Notes — Windows build
+name: Simple Notes — Android and Windows
 on:
   push:
     branches: [main]
@@ -8,6 +8,57 @@ permissions:
   contents: write
 
 jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install app dependencies
+        run: npm install
+      - name: Prepare web app
+        run: |
+          mkdir -p dist
+          cp index.html manifest.webmanifest sw.js dist/
+      - name: Add and configure Android
+        run: npx cap add android
+      - name: Sync Android project
+        run: npx cap sync android
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Collect Android APK
+        run: |
+          mkdir -p release-assets
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-assets/Simple-Notes-Android.apk
+          test -s release-assets/Simple-Notes-Android.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-notes-android
+          path: release-assets/Simple-Notes-Android.apk
+          if-no-files-found: error
+          retention-days: 14
+
   windows:
     name: Build Windows installer and portable app
     runs-on: windows-latest
@@ -18,33 +69,62 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Install dependencies
+      - name: Install app dependencies
         run: npm install
-      - name: Build Windows app
+      - name: Build Windows installer and portable app
         run: npm run dist:win
-      - name: Verify installers
+      - name: Verify Windows downloads
         shell: pwsh
         run: |
-          $files = Get-ChildItem release -File
-          if (-not ($files | Where-Object { $_.Name -like '*.exe' })) { throw 'No Windows EXE was produced.' }
-          Get-ChildItem release -File | ForEach-Object { Write-Host $_.FullName }
-      - name: Publish Windows release
+          $files = Get-ChildItem release -Filter *.exe -File
+          if ($files.Count -lt 2) { throw "Expected installer and portable EXE, found $($files.Count)." }
+          $files | ForEach-Object { Write-Host $_.FullName }
+      - name: Upload Windows downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-notes-windows
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish combined Android and Windows release
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: simple-notes-android
+          path: release-assets
+      - name: Download Windows downloads
+        uses: actions/download-artifact@v4
+        with:
+          name: simple-notes-windows
+          path: release-assets
+      - name: Verify all downloads
+        run: |
+          test -s release-assets/Simple-Notes-Android.apk
+          test -n "$(find release-assets -maxdepth 1 -type f -name '*.exe' -print -quit)"
+          ls -lh release-assets
+      - name: Publish combined release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.0
-          name: Simple Notes for Windows v0.3.0
+          tag_name: v0.4.0
+          name: Simple Notes v0.4.0 — Android and Windows
           target_commitish: ${{ github.sha }}
           body: |
-            Simple Notes by AIR Inc. — Windows preview.
+            Simple Notes by AIR Inc.
 
-            Includes:
+            Downloads included:
+            - Android APK (debug-signed preview)
             - Windows installer (.exe)
-            - Portable Windows app (.exe)
+            - Windows portable app (.exe)
 
-            This build packages the existing Simple Notes app in a Windows desktop window.
-            It is unsigned, so Windows may show a SmartScreen warning.
-          files: release/*.exe
+            Android and Windows are built in parallel by the same workflow.
+            The Windows build is unsigned, so SmartScreen may show a warning.
+            The Android preview APK is not Play Store signed.
+          files: release-assets/*
           fail_on_unmatched_files: true
           make_latest: true
           overwrite_files: true

@@ -1,17 +1,19 @@
 # Simple Notes by AIR Inc.
 
-Simple Notes is a notes app with local storage and optional username/password sign-in with Supabase cloud sync.
+Simple Notes supports local notes and optional username/password sign-in with Supabase cloud sync.
 
-## Windows app
+## Android and Windows downloads
 
-The Windows GitHub Actions workflow builds two x64 downloads:
-- **Installer** — installs Simple Notes and adds Start Menu/Desktop shortcuts.
-- **Portable** — runs without installing.
+One GitHub Actions workflow builds both platforms in parallel and publishes them together in one GitHub Release.
 
-Download both from the repository's GitHub Releases page. The Windows preview is unsigned, so SmartScreen may show a warning.
+- **Android APK** — debug-signed preview for testing; not Play Store signed.
+- **Windows installer** — installs Simple Notes and creates shortcuts.
+- **Windows portable** — runs without installing.
+
+Download all finished files from GitHub Releases. Windows builds are unsigned, so SmartScreen may show a warning.
 
 ## Web app
 
-The website is deployed on Vercel.
+The web app is deployed on Vercel.
 
 Made by AIR Inc.
