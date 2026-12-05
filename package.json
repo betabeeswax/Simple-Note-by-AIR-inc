@@ -10,7 +10,7 @@
     "start": "tauri dev",
     "build:web": "node scripts/prepare-web.mjs",
     "tauri:build": "tauri build --bundles nsis",
-    "electron:build": "electron-builder --win nsis portable --x64"
+    "electron:build": "electron-builder --publish never --win nsis portable --x64"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
