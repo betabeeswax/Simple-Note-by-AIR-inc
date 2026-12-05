@@ -31,7 +31,7 @@
 
 <div class="setting"><label>Trash retention</label><strong>30 days</strong><div class="hint">Trashed notes are permanently deleted after 30 days</div></div>
 <div class="setting"><label>Sync status</label><div id="syncStatus" class="hint">Local only until you sign in</div></div>
-<div class="setting"><label>App updates</label><div id="updateStatus" class="hint">Version 0.5.0 · Check for updates when online</div><div class="dialog-actions"><button id="checkUpdatesBtn">Check for updates</button><button id="installUpdateBtn" class="primary hidden">Update now</button><button id="laterUpdateBtn" class="hidden">Later</button></div></div>
+<div class="setting"><label>App updates</label><div id="updateStatus" class="hint">Version 0.5.1 · Check for updates when online</div><div class="dialog-actions"><button id="checkUpdatesBtn">Check for updates</button><button id="installUpdateBtn" class="primary hidden">Update now</button><button id="laterUpdateBtn" class="hidden">Later</button></div></div>
 </div><div class="dialog-actions"><button id="closeSettings">Close</button></div></div></div>
 <div class="modal" id="authModal"><div class="dialog"><h2 id="authHeading">Sign in to Simple Notes</h2><p>Create an account with just a username and password. Use the same login on all your devices.</p><input id="username" type="text" placeholder="Username (3–24 characters)" autocomplete="username" maxlength="24"><input id="password" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password"><div class="dialog-actions"><button class="primary" id="signIn">Sign in</button><button id="signUp">Sign up</button><button id="closeAuth">Cancel</button></div><p class="muted">Usernames are not case-sensitive. Existing email accounts can still sign in with their email address.</p><p id="authMessage"></p></div></div>
 <div id="contextMenu" class="menu-pop hidden"></div><div class="toast" id="toast"></div>
@@ -67,7 +67,7 @@ function updateAccount(){const accountName=user?(user.user_metadata?.username||u
 $("signOut").onclick=async()=>{await cloud.auth.signOut();user=null;if(channel){cloud.removeChannel(channel);channel=null}updateAccount();toast("Signed out")};
 function updateSettings(){$("noteCount").textContent=notes.length}
 
-const APP_VERSION="0.5.0";
+const APP_VERSION="0.5.1";
 let pendingUpdateUrl=null;
 function compareVersions(a,b){const pa=String(a).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0),pb=String(b).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 function isDesktopApp(){return !!window.__TAURI__?.core?.invoke}
