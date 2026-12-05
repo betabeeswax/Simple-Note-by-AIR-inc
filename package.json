@@ -1,16 +1,55 @@
 {
   "name": "simple-notes-air",
-  "version": "0.2.0",
+  "productName": "Simple Notes",
+  "version": "0.3.0",
   "private": true,
-  "description": "Simple Notes by AIR Inc. Android wrapper build",
+  "description": "Simple Notes by AIR Inc.",
+  "author": "AIR Inc.",
+  "main": "electron-main.cjs",
   "scripts": {
-    "android": "cap run android"
-  },
-  "dependencies": {
-    "@capacitor/android": "^6.2.1",
-    "@capacitor/core": "^6.2.1"
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable --x64"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.1"
+    "electron": "^34.3.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.airinc.simplenotes",
+    "productName": "Simple Notes",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "electron-main.cjs",
+      "package.json"
+    ],
+    "artifactName": "Simple-Notes-${version}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Simple Notes"
+    }
   }
 }

@@ -1,9 +1,0 @@
-{
-  "appId": "com.airinc.simplenotes",
-  "appName": "Simple Notes",
-  "webDir": "dist",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
-}
