@@ -1,0 +1,10 @@
+{
+  "name": "Simple Notes by AIR Inc.",
+  "short_name": "Simple Notes",
+  "description": "Write, organize and sync your notes anywhere.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#101722",
+  "icons": []
+}
