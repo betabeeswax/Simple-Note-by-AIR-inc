@@ -20,7 +20,7 @@ A clean, dark-first notes app designed for the web and for future Android, Windo
 
 ## Enable account sync
 
-The app uses the existing AIR Supabase project, but its notes live in a separate `simple_notes` table. Existing chat tables are not changed.
+The app uses the existing AIR Supabase project, but its notes live in a separate `simple_notes_web` table. It does not write to the existing `simple_notes` or chat tables. Existing chat tables are not changed.
 
 1. Open the Supabase SQL Editor for project `zdmkuookuljcintzgzrh`.
 2. Review and run `supabase/migrations/001_simple_notes.sql`.
