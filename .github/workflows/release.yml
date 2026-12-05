@@ -1,4 +1,4 @@
-name: Simple Notes — Android and Windows
+name: Simple Notes — Android, Tauri and Electron
 on:
   push:
     branches: [main]
@@ -59,8 +59,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  windows:
-    name: Build small Windows app with Tauri
+  tauri:
+    name: Build small Windows app — Tauri
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -81,7 +81,7 @@ jobs:
         run: npx tauri icon icon.svg --output src-tauri/icons
       - name: Build Tauri installer
         run: npm run tauri:build
-      - name: Collect installer and portable EXE
+      - name: Collect Tauri installer and portable EXE
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
@@ -89,20 +89,53 @@ jobs:
           if (!(Test-Path $portable)) { throw "Tauri portable executable was not found: $portable" }
           $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis" -Filter *.exe -File | Select-Object -First 1
           if (!$installer) { throw "Tauri NSIS installer was not created." }
-          Copy-Item $portable "release-assets/Simple-Notes-0.5.0-Portable.exe"
-          Copy-Item $installer.FullName "release-assets/Simple-Notes-0.5.0-Setup.exe"
+          Copy-Item $portable "release-assets/Simple-Notes-Tauri-Portable.exe"
+          Copy-Item $installer.FullName "release-assets/Simple-Notes-Tauri-Setup.exe"
           Get-ChildItem release-assets | ForEach-Object { Write-Host "$($_.Name) — $([math]::Round($_.Length / 1MB, 2)) MB" }
-      - name: Upload Windows downloads
+      - name: Upload Tauri downloads
         uses: actions/upload-artifact@v4
         with:
-          name: simple-notes-windows
+          name: simple-notes-tauri-windows
+          path: release-assets/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  electron:
+    name: Build Windows app — Electron
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install app dependencies
+        run: npm install
+      - name: Build Electron installer and portable app
+        run: npm run electron:build
+      - name: Collect Electron downloads
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          $setup = Get-ChildItem "dist-electron" -Filter "Simple-Notes-Electron-Setup.exe" -File | Select-Object -First 1
+          $portable = Get-ChildItem "dist-electron" -Filter "Simple-Notes-Electron-Portable.exe" -File | Select-Object -First 1
+          if (!$setup) { throw "Electron installer was not created." }
+          if (!$portable) { throw "Electron portable executable was not created." }
+          Copy-Item $setup.FullName "release-assets/Simple-Notes-Electron-Setup.exe"
+          Copy-Item $portable.FullName "release-assets/Simple-Notes-Electron-Portable.exe"
+          Get-ChildItem release-assets | ForEach-Object { Write-Host "$($_.Name) — $([math]::Round($_.Length / 1MB, 2)) MB" }
+      - name: Upload Electron downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-notes-electron-windows
           path: release-assets/*.exe
           if-no-files-found: error
           retention-days: 14
 
   publish:
     name: Publish combined Android and Windows release
-    needs: [android, windows]
+    needs: [android, tauri, electron]
     runs-on: ubuntu-latest
     steps:
       - name: Download Android APK
@@ -110,34 +143,43 @@ jobs:
         with:
           name: simple-notes-android
           path: release-assets
-      - name: Download Windows downloads
+      - name: Download Tauri downloads
         uses: actions/download-artifact@v4
         with:
-          name: simple-notes-windows
+          name: simple-notes-tauri-windows
+          path: release-assets
+      - name: Download Electron downloads
+        uses: actions/download-artifact@v4
+        with:
+          name: simple-notes-electron-windows
           path: release-assets
       - name: Verify all downloads
         run: |
           test -s release-assets/Simple-Notes-Android.apk
-          test -s release-assets/Simple-Notes-0.5.0-Setup.exe
-          test -s release-assets/Simple-Notes-0.5.0-Portable.exe
+          test -s release-assets/Simple-Notes-Tauri-Setup.exe
+          test -s release-assets/Simple-Notes-Tauri-Portable.exe
+          test -s release-assets/Simple-Notes-Electron-Setup.exe
+          test -s release-assets/Simple-Notes-Electron-Portable.exe
           ls -lh release-assets
       - name: Publish combined release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.5.0
-          name: Simple Notes v0.5.0 — Android and Windows
+          name: Simple Notes v0.5.0 — Android, Tauri and Electron
           target_commitish: ${{ github.sha }}
           body: |
             Simple Notes by AIR Inc.
 
             Downloads included:
             - Android APK (debug-signed preview)
-            - Small Windows installer (Tauri)
-            - Windows portable app (Tauri)
+            - Tauri Windows installer — smaller download, uses Microsoft WebView2
+            - Tauri Windows portable app
+            - Electron Windows installer — includes Chromium
+            - Electron Windows portable app — includes Chromium
 
-            The Windows app uses the built-in Microsoft WebView2 runtime instead of bundling Chromium.
-            The Windows build is unsigned, so SmartScreen may show a warning.
+            The Windows builds are unsigned, so SmartScreen may show a warning.
             The Android preview APK is not Play Store signed.
+            Notes are stored separately by each desktop app unless cloud sync is enabled.
           files: release-assets/*
           fail_on_unmatched_files: true
           make_latest: true
