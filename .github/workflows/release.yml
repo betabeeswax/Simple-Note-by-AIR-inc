@@ -31,11 +31,13 @@ jobs:
           body: |
             First web preview of Simple Notes by AIR Inc.
 
-            Includes local notes, search, favourites, trash, JSON backup import/export,
-            responsive web layout, PWA shell, and optional Supabase account sync.
+            Includes local notes, note-list favourites and context menus, Trash with 30-day
+            retention and Delete now, full-spectrum note colours, Settings, backups, sticky
+            pop-out, responsive layout, and Supabase email/password accounts with cloud sync.
 
-            To enable cloud sync, review and apply the SQL migration in the repository
-            and add the Supabase publishable key to index.html.
+            The isolated simple_notes_web table, per-user RLS policies and Realtime
+            publication are provisioned in the connected Supabase project. Add the
+            deployed Vercel URL to Supabase Auth's allowed site/redirect URLs.
 
             Native Android, Windows and Linux packages are planned separately; this
             release currently contains the web app ZIP.
