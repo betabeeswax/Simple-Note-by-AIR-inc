@@ -37,7 +37,7 @@
       "electron-preload.cjs"
     ],
     "win": {
-      "icon": "src-tauri/icons/icon.ico",
+      "icon": "src-tauri/icons/icon.png",
       "target": [
         {
           "target": "nsis",
