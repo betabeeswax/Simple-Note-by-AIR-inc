@@ -112,6 +112,8 @@ jobs:
           node-version: 22
       - name: Install app dependencies
         run: npm install
+      - name: Generate high-resolution Electron icon
+        run: npx tauri icon icon.svg --output src-tauri/icons
       - name: Build Electron installer and portable app
         run: npm run electron:build
       - name: Collect Electron downloads
