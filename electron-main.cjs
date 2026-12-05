@@ -23,7 +23,7 @@ function createWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\\/\\//i.test(url)) {
+    if (/^https?:\/\//i.test(url)) {
       shell.openExternal(url);
       return { action: 'deny' };
     }
