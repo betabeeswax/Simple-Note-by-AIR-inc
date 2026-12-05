@@ -81,7 +81,7 @@ async function checkForUpdates(silent=false){
     const release=await response.json(),latest=String(release.tag_name||"").replace(/^v/,"");
     if(!latest)throw new Error("The latest release has no version tag.");
     if(compareVersions(latest,APP_VERSION)<=0){pendingUpdateUrl=null;$("installUpdateBtn").classList.add("hidden");$("laterUpdateBtn").classList.add("hidden");setUpdateStatus("You're up to date · Version "+APP_VERSION);return}
-    const asset=(release.assets||[]).find(a=>/Simple-Notes-[\d.]+-Setup\.exe$/i.test(a.name));
+    const asset=(release.assets||[]).find(a=>/^Simple-Notes-Tauri-Setup\.exe$/i.test(a.name));
     if(!asset)throw new Error("A Windows installer was not found in the latest release.");
     pendingUpdateUrl=asset.browser_download_url;
     setUpdateStatus("Version "+latest+" is available (you have "+APP_VERSION+").");
