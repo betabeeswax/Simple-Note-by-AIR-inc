@@ -32,7 +32,6 @@
       "electron-main.cjs",
       "package.json"
     ],
-    "artifactName": "${productName}-${version}-${arch}-${target}.${ext}",
     "win": {
       "target": [
         {
@@ -46,11 +45,15 @@
       ]
     },
     "nsis": {
+      "artifactName": "Simple-Notes-${version}-Setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Simple Notes"
+    },
+    "portable": {
+      "artifactName": "Simple-Notes-${version}-Portable.${ext}"
     }
   }
 }
