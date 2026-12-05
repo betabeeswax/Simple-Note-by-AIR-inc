@@ -20,7 +20,7 @@
 <div id="noteList" class="note-list"></div></div>
 <article class="editor" id="editor"><div class="editor-shell" id="editorShell">
 <div class="editorbar" id="toolbar">
-<select id="colour" aria-label="Note colour"><option value="#172231">Default</option><option value="#243b55">Ocean</option><option value="#25443b">Forest</option><option value="#3d3155">Plum</option><option value="#59402b">Amber</option><option value="#51333a">Rose</option><option value="#303b49">Slate</option><option value="#274653">Teal</option><option value="#4b3e28">Sand</option><option value="#3b3b61">Indigo</option><option value="#3c4b32">Olive</option><option value="#553c4c">Berry</option><option value="#263d30">Mint</option><option value="#4b3030">Brick</option><option value="#2e405d">Sky</option></select>
+<input type="color" id="colour" value="#172231" aria-label="Choose any note colour" title="Choose any note colour" style="width:42px;height:36px;padding:3px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;cursor:pointer">
 <button id="expandTools">More ▾</button><button id="restoreEditor">Expand editor</button><span class="status" id="saveState">Saved locally</span>
 <div class="more-tools" id="moreTools"><button data-format="bold"><b>B</b></button><button data-format="italic"><i>I</i></button><button data-format="underline"><u>U</u></button><button id="checklistBtn">☑ Checklist</button><button id="focusBtn">Full screen</button><button id="printBtn">Print</button><button id="toolbarPosition">Toolbar: Top</button></div>
 </div><div class="editor-content"><input class="title" id="title" placeholder="Untitled note" maxlength="120"><textarea id="body" placeholder="Start writing…"></textarea></div>
