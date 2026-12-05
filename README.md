@@ -17,3 +17,5 @@ Download all finished files from GitHub Releases. Windows builds are unsigned, s
 The web app is deployed on Vercel.
 
 Made by AIR Inc.
+
+Note by Creator: It my give you this has a virus warning on the Tauri version on windows but it not, and this project is vide coded, I did not put any virus in it
