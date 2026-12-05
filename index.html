@@ -31,6 +31,7 @@
 
 <div class="setting"><label>Trash retention</label><strong>30 days</strong><div class="hint">Trashed notes are permanently deleted after 30 days</div></div>
 <div class="setting"><label>Sync status</label><div id="syncStatus" class="hint">Local only until you sign in</div></div>
+<div class="setting"><label>App updates</label><div id="updateStatus" class="hint">Version 0.5.0 · Check for updates when online</div><div class="dialog-actions"><button id="checkUpdatesBtn">Check for updates</button><button id="installUpdateBtn" class="primary hidden">Update now</button><button id="laterUpdateBtn" class="hidden">Later</button></div></div>
 </div><div class="dialog-actions"><button id="closeSettings">Close</button></div></div></div>
 <div class="modal" id="authModal"><div class="dialog"><h2 id="authHeading">Sign in to Simple Notes</h2><p>Create an account with just a username and password. Use the same login on all your devices.</p><input id="username" type="text" placeholder="Username (3–24 characters)" autocomplete="username" maxlength="24"><input id="password" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password"><div class="dialog-actions"><button class="primary" id="signIn">Sign in</button><button id="signUp">Sign up</button><button id="closeAuth">Cancel</button></div><p class="muted">Usernames are not case-sensitive. Existing email accounts can still sign in with their email address.</p><p id="authMessage"></p></div></div>
 <div id="contextMenu" class="menu-pop hidden"></div><div class="toast" id="toast"></div>
@@ -65,6 +66,39 @@ async function auth(mode){const username=$("username").value.trim().toLowerCase(
 function updateAccount(){const accountName=user?(user.user_metadata?.username||user.email):"Not signed in";const label=user?"Signed in: "+accountName:"Not signed in · Local notes";$("accountState").textContent=label;$("settingsAccount").textContent=accountName;$("openAuth").textContent=user?"Account connected":"Sign in / Sign up";$("signOut").classList.toggle("hidden",!user);$("syncStatus").textContent=user?"Online sync enabled":"Sign in to enable online sync"}
 $("signOut").onclick=async()=>{await cloud.auth.signOut();user=null;if(channel){cloud.removeChannel(channel);channel=null}updateAccount();toast("Signed out")};
 function updateSettings(){$("noteCount").textContent=notes.length}
+
+const APP_VERSION="0.5.0";
+let pendingUpdateUrl=null;
+function compareVersions(a,b){const pa=String(a).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0),pb=String(b).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
+function isDesktopApp(){return !!window.__TAURI__?.core?.invoke}
+function setUpdateStatus(message){$("updateStatus").textContent=message}
+async function checkForUpdates(silent=false){
+  if(!isDesktopApp()){setUpdateStatus("In-app updates are available in the Windows app.");return}
+  $("checkUpdatesBtn").disabled=true;$("checkUpdatesBtn").textContent="Checking…";
+  try{
+    const response=await fetch("https://api.github.com/repos/betabeeswax/Simple-Note-by-AIR-inc/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
+    if(!response.ok)throw new Error("GitHub could not be reached (HTTP "+response.status+")");
+    const release=await response.json(),latest=String(release.tag_name||"").replace(/^v/,"");
+    if(!latest)throw new Error("The latest release has no version tag.");
+    if(compareVersions(latest,APP_VERSION)<=0){pendingUpdateUrl=null;$("installUpdateBtn").classList.add("hidden");$("laterUpdateBtn").classList.add("hidden");setUpdateStatus("You're up to date · Version "+APP_VERSION);return}
+    const asset=(release.assets||[]).find(a=>/Simple-Notes-[\d.]+-Setup\.exe$/i.test(a.name));
+    if(!asset)throw new Error("A Windows installer was not found in the latest release.");
+    pendingUpdateUrl=asset.browser_download_url;
+    setUpdateStatus("Version "+latest+" is available (you have "+APP_VERSION+").");
+    $("installUpdateBtn").classList.remove("hidden");$("laterUpdateBtn").classList.remove("hidden");
+    if(!silent)toast("A Simple Notes update is available");
+  }catch(error){setUpdateStatus("Could not check for updates: "+error.message)}
+  finally{$("checkUpdatesBtn").disabled=false;$("checkUpdatesBtn").textContent="Check for updates"}
+}
+$("checkUpdatesBtn").onclick=()=>checkForUpdates(false);
+$("laterUpdateBtn").onclick=()=>{$("installUpdateBtn").classList.add("hidden");$("laterUpdateBtn").classList.add("hidden");setUpdateStatus("Update postponed. You can check again later.")};
+$("installUpdateBtn").onclick=async()=>{
+  if(!pendingUpdateUrl)return;
+  $("installUpdateBtn").disabled=true;$("installUpdateBtn").textContent="Downloading…";setUpdateStatus("Downloading the update. Simple Notes will close and install it.");
+  try{await window.__TAURI__.core.invoke("install_update",{url:pendingUpdateUrl})}
+  catch(error){setUpdateStatus("Update failed: "+String(error));$("installUpdateBtn").disabled=false;$("installUpdateBtn").textContent="Update now"}
+};
+
 async function pullCloud(){if(!cloud||!user)return;const {data,error}=await cloud.from("simple_notes_web").select("*").order("updated_at",{ascending:false});if(error){toast("Cloud sync error: "+error.message);return}const map=new Map(notes.map(n=>[n.id,n]));for(const row of data||[]){const local=map.get(row.id),time=new Date(row.updated_at).getTime();if(!local||time>(local.updated||0))map.set(row.id,{id:row.id,title:row.title||"",body:row.body||"",colour:row.colour||"#172231",textColour:row.text_colour||"#eaf1fa",starred:!!row.starred,deleted:!!row.deleted,deletedAt:row.deleted_at?new Date(row.deleted_at).getTime():null,updated:time})}notes=[...map.values()];localStorage.setItem("simple-notes-v1",JSON.stringify(notes));if(activeId&&notes.some(n=>n.id===activeId))select(activeId);else{const n=notes.find(x=>!x.deleted);if(n)select(n.id)}renderList();updateSettings()}
 function scheduleSync(){if(!cloud||!user)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,700)}
 async function pushCloud(){if(!cloud||!user)return;$("saveState").textContent="Syncing…";for(const n of notes){const row={id:n.id,user_id:user.id,title:n.title||"",body:n.body||"",colour:n.colour||"#172231",text_colour:n.textColour||"#eaf1fa",starred:!!n.starred,deleted:!!n.deleted,deleted_at:n.deletedAt?new Date(n.deletedAt).toISOString():null,updated_at:new Date(n.updated||Date.now()).toISOString()};const {error}=await cloud.from("simple_notes_web").upsert(row,{onConflict:"id"});if(error){$("saveState").textContent="Local save · cloud error";$("syncStatus").textContent=error.message;return}}$("saveState").textContent="Synced online"}
@@ -95,6 +129,7 @@ $("appLogo").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.p
 document.querySelectorAll("[data-format]").forEach(b=>b.onclick=()=>wrapSelection(b.dataset.format==="bold"?"strong":"em"));function wrapSelection(tag){const sel=window.getSelection();if(!sel||!sel.rangeCount||!$("body").contains(sel.anchorNode)){toast("Select some words first");return}const range=sel.getRangeAt(0);if(range.collapsed){toast("Select some words first");return}const el=document.createElement(tag);try{range.surroundContents(el)}catch{el.append(range.extractContents());range.insertNode(el)}sel.removeAllRanges();updateActive()}$("highlightBtn").onclick=()=>wrapSelection("mark");$("focusBtn").onclick=()=>{if(!document.fullscreenElement)$("editor").requestFullscreen?.();else document.exitFullscreen?.()};$("printBtn").onclick=()=>{const title=$("title").value||"Untitled note",content=getBody(),w=window.open("","simple-notes-print","width=800,height=700");if(!w){toast("Allow pop-ups to print this note");return}const safe=title.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));w.document.write("<!doctype html><html><head><title>"+safe+"</title><style>body{font:16px/1.7 Arial,sans-serif;max-width:800px;margin:40px auto;padding:0 24px;color:#111}h1{font-size:26px}mark{background:#ffe36e;color:#111}</style></head><body><h1>"+safe+"</h1><main>"+content+"</main></body></html>");w.document.close();w.onload=()=>w.print()};
 $("stickyBtn").onclick=()=>{const n=current();if(!n){toast("Open a note first");return}const w=window.open("","simple-notes-sticky","width=360,height=220,resizable=yes");if(!w){toast("Allow pop-ups to open sticky view");return}const esc=v=>String(v||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const title=esc(n.title||"Untitled note"),body=esc($("body").innerText||"");w.document.write("<!doctype html><html><head><title>"+title+"</title><style>*{box-sizing:border-box}html,body{margin:0;min-width:180px;max-width:95vw;background:#172231;color:"+(n.textColour||"#eaf1fa")+";font:14px/1.5 system-ui}body{padding:12px;overflow-wrap:anywhere}h1{font-size:18px;line-height:1.25;margin:0 0 8px;font-weight:700}main{white-space:pre-wrap;min-height:1em}</style></head><body><h1>"+title+"</h1><main>"+body+"</main></body></html>");w.document.close();w.onload=()=>{const width=Math.min(560,Math.max(220,w.document.body.scrollWidth+24));try{w.resizeTo(width,w.document.body.scrollHeight+60)}catch(e){}};toast("Sticky note opened")};
 window.addEventListener("message",e=>{if(e.data?.type!=="simple-notes-sticky")return;const n=notes.find(x=>x.id===e.data.id);if(!n)return;n.title=e.data.title;n.body=e.data.body;n.updated=Date.now();if(activeId===n.id){$("title").value=n.title;$("body").innerHTML=n.body}persist()});
+if(isDesktopApp())setTimeout(()=>checkForUpdates(true),3500);
 purgeExpired();if(notes.length){const first=notes.find(n=>!n.deleted);if(first)select(first.id);else renderList()}else{activeId=null;renderList()}updateSettings();updateAccount();
 if("serviceWorker"in navigator)addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"});await registration.update()}catch(error){console.warn("App update check:",error)}});
 </script></body></html>
