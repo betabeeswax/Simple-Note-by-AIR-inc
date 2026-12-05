@@ -18,4 +18,4 @@ The web app is deployed on Vercel.
 
 Made by AIR Inc.
 
-Note by Creator: It my give you this has a virus warning on the Tauri version on windows but it not, and this project is vide coded, I did not put any virus in it
+Note by Creator: Just to clarify, this may give you a virus warning on the Tauri version on windows but it's not, and this project is vide coded, I did not put any virus in it.
