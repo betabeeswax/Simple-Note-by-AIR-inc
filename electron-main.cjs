@@ -23,9 +23,28 @@ function createWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    // Sticky View uses window.open('about:blank') and writes the note into it.
+    // Allow only that blank in-app popup; keep external links in the system browser.
+    if (url === 'about:blank') {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 360,
+          height: 220,
+          minWidth: 180,
+          backgroundColor: '#172231',
+          autoHideMenuBar: true,
+          icon: path.join(__dirname, 'src-tauri', 'icons', 'icon.ico'),
+          webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true
+          }
+        }
+      };
+    }
     if (/^https?:\/\//i.test(url)) {
       shell.openExternal(url);
-      return { action: 'deny' };
     }
     return { action: 'deny' };
   });
