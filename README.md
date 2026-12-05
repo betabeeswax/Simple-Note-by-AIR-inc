@@ -1,39 +1,41 @@
 # Simple Notes by AIR Inc.
 
-A dark-first notes app for the web, Windows, Linux and Android.
+A clean, dark-first notes app designed for the web and for future Android, Windows 11 and Linux builds.
 
-## Features
+## First version
 
-- Create a note automatically when you start typing, even if no note is selected.
-- Notes save locally as you type.
-- Search, favourites, Trash with 30-day retention, and immediate delete.
-- Side toolbar with formatting, highlighting, note colours, print and fullscreen.
-- Sticky view displays only the note title and text.
-- Optional Supabase email/password sign-in and cloud sync.
-- Web version checks for updates automatically.
+- Create, edit and auto-save notes locally in your browser.
+- Search notes, favourite them from the note list, and move notes to Trash from the note options menu. Trash is automatically cleared after 30 days, with a Delete now option.
+- Export and import JSON backups.
+- Responsive layout and installable PWA shell.
+- Optional Supabase email/password account sign-in and cloud sync.
+- A basic pop-out sticky view for desktop browsers.
 
-## Downloads
+## Deploy the web version to Vercel
 
-Open the GitHub Releases page: https://github.com/betabeeswax/Simple-Note-by-AIR-inc/releases
+1. Import this GitHub repository into Vercel.
+2. Set the project framework preset to **Other** (static site).
+3. Leave the build command and output directory empty.
+4. Deploy. The app entry point is `index.html`.
 
-- Windows: install with the EXE (NSIS) or MSI installer.
-- Linux: download the AppImage, make it executable with chmod +x, then open it.
-- Android: install the APK. Android may ask you to allow installation from your browser or file manager.
+## Enable account sync
 
-Windows builds are not code-signed, so SmartScreen may show a warning.
+The app uses the existing AIR Supabase project, but its notes live in a separate `simple_notes_web` table. It does not write to the existing `simple_notes` or chat tables. Existing chat tables are not changed.
 
-## Web deployment
+1. Open the Supabase SQL Editor for project `zdmkuookuljcintzgzrh`.
+2. The isolated `simple_notes_web` table, per-user RLS policies and Realtime publication have already been created in the connected Supabase project. The reproducible migration is `supabase/migrations/002_isolate_simple_notes_web_sync.sql`.
+3. In Supabase project API settings, copy the **publishable key** (or legacy anon key).
+4. Replace `PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE` in `index.html`.
+5. In Supabase Auth URL settings, add your Vercel production URL to the allowed redirect/site URLs.
 
-Import this repository into Vercel with framework preset Other, no build command, and the repository root as the output directory.
+Never put a Supabase service-role or secret key in browser code. The migration uses row-level security so signed-in users can access only their own rows.
 
-## Cloud sync
+## Important first-version notes
 
-The web app uses the AIR Supabase project and the isolated public.simple_notes_web table. It does not write to unrelated app tables. Use the same account on each device to sync. Local notes remain available offline.
-
-Never put a Supabase service-role key in browser code. The app uses the publishable key and row-level security.
-
-## Native app architecture
-
-The Windows, Linux and Android versions use a Tauri 2 native shell around the same HTML/CSS/JavaScript app. This keeps the editor and note behaviour consistent across platforms. Native packages are built by GitHub Actions.
+- Cloud sign-in and sync are wired to `simple_notes_web`; finish deployment by adding the Vercel URL to Supabase Auth's allowed site/redirect URLs. The app keeps local notes as an offline copy.
+- This initial web build is not yet the native Android/Windows/Linux application. Native builds and true OS-level sticky windows are the next milestone.
+- The pop-out sticky view is a border-free browser window sized to its note content; native OS always-on-top support is part of the desktop app milestone.
+- This first sync pass uses last-updated-wins merging; conflict history and richer offline sync are planned.
+- The release workflow creates a versioned ZIP of the web app and publishes it as a GitHub Release after a push to `main`.
 
 Made by AIR Inc.

@@ -1,129 +1,47 @@
-name: Build Simple Notes apps
-
+name: Simple Notes — build and publish
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
-  desktop:
-    name: Build ${{ matrix.os }} app
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            bundle: nsis,msi
-            artifact: windows-installers
-          - os: ubuntu-22.04
-            bundle: appimage
-            artifact: linux-appimage
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev libfuse2
-      - name: Prepare bundled web app
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp index.html manifest.webmanifest sw.js dist/
-      - name: Generate app icons
-        run: cargo install tauri-cli --version "^2.0.0" --locked && cargo tauri icon src-tauri/icons/icon.svg --output src-tauri/icons
-      - name: Build native desktop app
-        run: cargo tauri build --bundles ${{ matrix.bundle }}
-      - name: Upload desktop packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: src-tauri/target/release/bundle/**/*
-          if-no-files-found: error
-          retention-days: 14
-
-  android:
-    name: Build Android APK
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK components
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-      - name: Install Rust and Android target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev
-      - name: Prepare bundled web app
-        run: |
-          mkdir -p dist
-          cp index.html manifest.webmanifest sw.js dist/
-      - name: Install Tauri CLI and generate icons
-        run: |
-          cargo install tauri-cli --version "^2.0.0" --locked
-          cargo tauri icon src-tauri/icons/icon.svg --output src-tauri/icons
-      - name: Initialize Android project
-        run: cargo tauri android init --ci
-      - name: Build Android APK
-        run: cargo tauri android build --apk --target aarch64 --ci
-      - name: Collect APK
-        run: |
-          mkdir -p release-apk
-          find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -exec cp {} release-apk/Simple-Notes-Android.apk \\;
-          test -s release-apk/Simple-Notes-Android.apk
-      - name: Upload Android package
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-apk
-          path: release-apk/Simple-Notes-Android.apk
-          if-no-files-found: error
-          retention-days: 14
-
-  release:
-    name: Publish downloads
-    needs: [desktop, android]
+  web-release:
+    name: Package web app and publish release
     runs-on: ubuntu-latest
     steps:
-      - name: Download all app packages
-        uses: actions/download-artifact@v4
-        with:
-          path: release-assets
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify web app files
+        run: |
+          test -s index.html
+          test -s manifest.webmanifest
+          test -s sw.js
+          test -s vercel.json
+      - name: Package Simple Notes web app
+        run: |
+          mkdir -p dist
+          zip -r dist/simple-notes-web-v0.1.0.zip index.html manifest.webmanifest sw.js vercel.json README.md supabase
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: Simple Notes v0.2.0
+          tag_name: v0.1.0
+          name: Simple Notes v0.1.0
           target_commitish: ${{ github.sha }}
           body: |
-            Simple Notes by AIR Inc. — native app preview.
+            First web preview of Simple Notes by AIR Inc.
 
-            Downloads:
-            - Windows: NSIS installer and MSI installer
-            - Linux: AppImage
-            - Android: APK (ARM64)
+            Includes local notes, note-list favourites and context menus, Trash with 30-day
+            retention and Delete now, full-spectrum note colours, Settings, backups, sticky
+            pop-out, responsive layout, and Supabase email/password accounts with cloud sync.
 
-            Notes are stored locally on the device. Sign in to the same Supabase account
-            to sync notes between devices. Windows is not code-signed; Android may show
-            an installation warning.
-          files: release-assets/**/*
+            The isolated simple_notes_web table, per-user RLS policies and Realtime
+            publication are provisioned in the connected Supabase project. Add the
+            deployed Vercel URL to Supabase Auth's allowed site/redirect URLs.
+
+            Native Android, Windows and Linux packages are planned separately; this
+            release currently contains the web app ZIP.
+          files: dist/simple-notes-web-v0.1.0.zip
           fail_on_unmatched_files: true
           make_latest: true
           overwrite_files: true
