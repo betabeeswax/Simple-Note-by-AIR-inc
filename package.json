@@ -37,15 +37,11 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         },
         {
           "target": "portable",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     },
@@ -57,4 +53,4 @@
       "shortcutName": "Simple Notes"
     }
   }
-}\n
+}
