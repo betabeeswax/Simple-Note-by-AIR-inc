@@ -5,7 +5,7 @@ A clean, dark-first notes app designed for the web and for future Android, Windo
 ## First version
 
 - Create, edit and auto-save notes locally in your browser.
-- Search notes, favourite them and move them to Recently deleted.
+- Search notes, favourite them from the note list, and move notes to Trash from the note options menu. Trash is automatically cleared after 30 days, with a Delete now option.
 - Export and import JSON backups.
 - Responsive layout and installable PWA shell.
 - Optional Supabase email/password account sign-in and cloud sync.
@@ -23,7 +23,7 @@ A clean, dark-first notes app designed for the web and for future Android, Windo
 The app uses the existing AIR Supabase project, but its notes live in a separate `simple_notes_web` table. It does not write to the existing `simple_notes` or chat tables. Existing chat tables are not changed.
 
 1. Open the Supabase SQL Editor for project `zdmkuookuljcintzgzrh`.
-2. Review and run `supabase/migrations/001_simple_notes.sql`.
+2. The isolated `simple_notes_web` table, per-user RLS policies and Realtime publication have already been created in the connected Supabase project. The reproducible migration is `supabase/migrations/002_isolate_simple_notes_web_sync.sql`.
 3. In Supabase project API settings, copy the **publishable key** (or legacy anon key).
 4. Replace `PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE` in `index.html`.
 5. In Supabase Auth URL settings, add your Vercel production URL to the allowed redirect/site URLs.
@@ -32,9 +32,9 @@ Never put a Supabase service-role or secret key in browser code. The migration u
 
 ## Important first-version notes
 
-- Until the SQL migration and publishable key are configured, the app works locally and notes remain in that browser.
+- Cloud sign-in and sync are wired to `simple_notes_web`; finish deployment by adding the Vercel URL to Supabase Auth's allowed site/redirect URLs. The app keeps local notes as an offline copy.
 - This initial web build is not yet the native Android/Windows/Linux application. Native builds and true OS-level sticky windows are the next milestone.
-- The pop-out sticky view is a browser window, not a native always-on-top window.
+- The pop-out sticky view is a border-free browser window sized to its note content; native OS always-on-top support is part of the desktop app milestone.
 - This first sync pass uses last-updated-wins merging; conflict history and richer offline sync are planned.
 - The release workflow creates a versioned ZIP of the web app and publishes it as a GitHub Release after a push to `main`.
 
