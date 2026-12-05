@@ -2,20 +2,22 @@
 
 Simple Notes supports local notes and optional username/password sign-in with Supabase cloud sync.
 
-## Android and Windows downloads
+## Downloads
 
-One GitHub Actions workflow builds both platforms in parallel and publishes them together in one GitHub Release.
+One GitHub Actions workflow builds Android and both Windows desktop versions.
 
-- **Android APK** — debug-signed preview for testing; not Play Store signed.
-- **Windows installer** — installs Simple Notes and creates shortcuts.
-- **Windows portable** — runs without installing.
+- **Android:** `Simple-Notes-Android.apk` — debug-signed preview; not Play Store signed.
+- **Tauri Windows installer:** `Simple-Notes-Tauri-Setup.exe` — smaller download; uses Microsoft WebView2.
+- **Tauri Windows portable:** `Simple-Notes-Tauri-Portable.exe`.
+- **Electron Windows installer:** `Simple-Notes-Electron-Setup.exe` — includes Chromium.
+- **Electron Windows portable:** `Simple-Notes-Electron-Portable.exe` — includes Chromium.
 
-Download all finished files from GitHub Releases. Windows builds are unsigned, so SmartScreen may show a warning.
+The Tauri and Electron downloads are separate apps. Notes saved locally in one desktop version are not automatically visible in the other. Sign in to the same Simple Notes account on both to use cloud sync.
+
+Windows builds are currently unsigned, so SmartScreen may show a warning.
 
 ## Web app
 
 The web app is deployed on Vercel.
 
 Made by AIR Inc.
-
-Note by Creator: Just to clarify, this may give you a virus warning on the Tauri version on windows but it's not, and this project is vide coded, I did not put any virus in it.
