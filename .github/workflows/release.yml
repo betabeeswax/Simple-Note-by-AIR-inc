@@ -77,6 +77,8 @@ jobs:
         run: npm install
       - name: Prepare web app
         run: npm run build:web
+      - name: Regenerate Windows app icons
+        run: npx tauri icon icon.svg --output src-tauri/icons
       - name: Build Tauri installer
         run: npm run tauri:build
       - name: Collect installer and portable EXE
