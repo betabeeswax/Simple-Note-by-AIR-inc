@@ -1,4 +1,4 @@
-const CACHE = "simple-notes-shell-v2";
+const CACHE = "simple-notes-shell-v3";
 const FILES = ["/", "/index.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
