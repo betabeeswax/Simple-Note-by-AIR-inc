@@ -166,8 +166,8 @@ jobs:
       - name: Publish combined release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.1
-          name: Simple Notes v0.5.1 — Android, Tauri and Electron
+          tag_name: v0.5.2
+          name: Simple Notes v0.5.2 — Android, Tauri and Electron
           target_commitish: ${{ github.sha }}
           body: |
             Simple Notes by AIR Inc.
