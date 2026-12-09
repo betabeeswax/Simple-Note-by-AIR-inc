@@ -51,6 +51,25 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+const stickyWindows = new Map();
+ipcMain.handle('simple-notes:open-sticky', async (_event, noteId) => {
+  const id = String(noteId || '');
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error('Invalid note ID.');
+  const existing = stickyWindows.get(id);
+  if (existing && !existing.isDestroyed()) { existing.focus(); return true; }
+  const win = new BrowserWindow({
+    width: 360, height: 300, minWidth: 220, minHeight: 180,
+    backgroundColor: '#172231', title: 'Sticky Note — Simple Notes',
+    autoHideMenuBar: true, alwaysOnTop: true,
+    icon: path.join(__dirname, 'src-tauri', 'icons', 'icon.ico'),
+    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
+  });
+  stickyWindows.set(id, win);
+  win.loadFile(path.join(__dirname, 'sticky.html'), { query: { id } });
+  win.on('closed', () => stickyWindows.delete(id));
+  return true;
+});
+
 ipcMain.handle('simple-notes:set-size', (_event, width, height) => {
   if (mainWindow) mainWindow.setSize(Math.round(width), Math.round(height));
 });
