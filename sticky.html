@@ -13,7 +13,7 @@ footer{font-size:11px;color:var(--muted);display:flex;justify-content:space-betw
 <input id="title" maxlength="120" placeholder="Untitled note" aria-label="Note title"><div id="body" contenteditable="true" role="textbox" aria-multiline="true"></div>
 <footer><span id="status">Saved on this device</span><span>Changes sync to your notes</span></footer>
 <script>
-const id=new URLSearchParams(location.search).get("id"),title=document.getElementById("title"),body=document.getElementById("body"),status=document.getElementById("status");let timer=null;
+const id=new URLSearchParams(location.search).get("id")||window.__SIMPLE_NOTES_STICKY_ID,title=document.getElementById("title"),body=document.getElementById("body"),status=document.getElementById("status");let timer=null;
 function readNotes(){try{return JSON.parse(localStorage.getItem("simple-notes-v1")||"[]")}catch{return []}}
 function load(){const note=readNotes().find(n=>n.id===id&&!n.deleted);if(!note){title.value="Note unavailable";body.textContent="This note may have been deleted.";title.disabled=true;body.contentEditable="false";return}title.value=note.title||"";body.innerHTML=note.body||"";document.title=(note.title||"Untitled note")+" — Sticky Note"}
 function save(){const notes=readNotes(),note=notes.find(n=>n.id===id&&!n.deleted);if(!note)return;note.title=title.value;note.body=body.innerHTML;note.updated=Date.now();localStorage.setItem("simple-notes-v1",JSON.stringify(notes));document.title=(note.title||"Untitled note")+" — Sticky Note";status.textContent="Saved";clearTimeout(timer);timer=setTimeout(()=>status.textContent="Saved on this device",1000)}
