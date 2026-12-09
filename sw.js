@@ -1,5 +1,5 @@
-const CACHE = "simple-notes-shell-v3";
-const FILES = ["/", "/index.html", "/manifest.webmanifest"];
+const CACHE = "simple-notes-shell-v4";
+const FILES = ["/", "/index.html", "/sticky.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
