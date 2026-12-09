@@ -39,7 +39,7 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String
 }
 
 #[tauri::command]
-fn open_sticky_window(app: tauri::AppHandle, note_id: String) -> Result<(), String> {
+async fn open_sticky_window(app: tauri::AppHandle, note_id: String) -> Result<(), String> {
     if note_id.is_empty() || note_id.len() > 100 || !note_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
         return Err("Invalid note ID.".into());
     }
@@ -48,8 +48,9 @@ fn open_sticky_window(app: tauri::AppHandle, note_id: String) -> Result<(), Stri
         window.set_focus().map_err(|e| e.to_string())?;
         return Ok(());
     }
-    let url = format!("sticky.html?id={}", note_id);
-    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(url.into()))
+    let init_script = format!("window.__SIMPLE_NOTES_STICKY_ID = '{}';", note_id);
+    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App("sticky.html".into()))
+        .initialization_script(init_script)
         .title("Sticky Note — Simple Notes")
         .inner_size(360.0, 300.0)
         .min_inner_size(220.0, 180.0)
