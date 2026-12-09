@@ -14,6 +14,7 @@ const currentWindow = {
 };
 
 contextBridge.exposeInMainWorld('__TAURI__', {
+  air: { openStickyWindow: noteId => ipcRenderer.invoke('simple-notes:open-sticky', noteId) },
   window: {
     LogicalSize,
     getCurrentWindow: () => currentWindow
