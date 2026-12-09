@@ -36,7 +36,7 @@ jobs:
       - name: Prepare web app
         run: |
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js icon.svg dist/
+          cp index.html sticky.html manifest.webmanifest sw.js icon.svg dist/
       - name: Add and configure Android
         run: npx cap add android
       - name: Sync Android project
@@ -166,8 +166,8 @@ jobs:
       - name: Publish combined release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.2
-          name: Simple Notes v0.5.2 — Android, Tauri and Electron
+          tag_name: v0.5.3
+          name: Simple Notes v0.5.3 — Android, Tauri and Electron
           target_commitish: ${{ github.sha }}
           body: |
             Simple Notes by AIR Inc.
