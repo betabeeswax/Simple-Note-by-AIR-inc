@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{fs, process::Command};
-use tauri::Manager;
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 #[tauri::command]
 async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String> {
@@ -38,9 +38,31 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String
     }
 }
 
+#[tauri::command]
+fn open_sticky_window(app: tauri::AppHandle, note_id: String) -> Result<(), String> {
+    if note_id.is_empty() || note_id.len() > 100 || !note_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("Invalid note ID.".into());
+    }
+    let label = format!("sticky-{}", note_id);
+    if let Some(window) = app.get_webview_window(&label) {
+        window.set_focus().map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    let url = format!("sticky.html?id={}", note_id);
+    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(url.into()))
+        .title("Sticky Note — Simple Notes")
+        .inner_size(360.0, 300.0)
+        .min_inner_size(220.0, 180.0)
+        .always_on_top(true)
+        .resizable(true)
+        .build()
+        .map_err(|e| format!("Could not open sticky note: {e}"))?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![install_update])
+        .invoke_handler(tauri::generate_handler![install_update, open_sticky_window])
         .run(tauri::generate_context!())
         .expect("error while running Simple Notes");
 }
