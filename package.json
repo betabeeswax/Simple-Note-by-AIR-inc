@@ -30,6 +30,7 @@
     },
     "files": [
       "index.html",
+      "sticky.html",
       "manifest.webmanifest",
       "sw.js",
       "icon.svg",
