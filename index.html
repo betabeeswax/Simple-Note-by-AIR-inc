@@ -67,7 +67,7 @@ function updateAccount(){const accountName=user?(user.user_metadata?.username||u
 $("signOut").onclick=async()=>{await cloud.auth.signOut();user=null;if(channel){cloud.removeChannel(channel);channel=null}updateAccount();toast("Signed out")};
 function updateSettings(){$("noteCount").textContent=notes.length}
 
-const APP_VERSION="0.5.2";
+const APP_VERSION="0.5.3";
 let pendingUpdateUrl=null;
 function compareVersions(a,b){const pa=String(a).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0),pb=String(b).replace(/^v/,"").split(".").map(x=>parseInt(x,10)||0);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 function isDesktopApp(){return !!window.__TAURI__?.core?.invoke}
